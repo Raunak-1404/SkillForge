@@ -1,0 +1,317 @@
+<div class="sf-page fade-in">
+  <div class="sf-page-header">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb sf-breadcrumb mb-1">
+        <li class="breadcrumb-item sf-muted">Home</li>
+        <li class="breadcrumb-item active">Identity & Access</li>
+      </ol></nav>
+      <h2 class="sf-page-title">Identity & Access Management</h2>
+    </div>
+    <button class="sf-btn-primary" type="button" (click)="openCreate()">
+      <i class="bi bi-person-plus me-1"></i>Create User
+    </button>
+  </div>
+
+  @if (toast()) {
+    <div class="sf-toast fade-in" [class.sf-toast-error]="toastType() === 'error'">
+      <i class="bi" [ngClass]="toastType() === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+      {{ toast() }}
+    </div>
+  }
+
+  <!-- ── Profile Update Requests (full-width, top) ─────────────────────── -->
+  <div class="sf-card mb-4">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="sf-card-title mb-0 d-flex align-items-center gap-2">
+        <i class="bi bi-person-gear" style="color:var(--sf-primary);font-size:1.1rem;"></i>
+        Profile Update Requests
+        @if (profileRequests().length > 0) {
+          <span class="badge" style="background:var(--sf-primary);color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;">
+            {{ profileRequests().length }}
+          </span>
+        }
+      </div>
+      <button class="sf-btn-ghost" type="button" (click)="toggleProfileRequests()">
+        <i class="bi me-1" [ngClass]="showProfileRequests() ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        {{ showProfileRequests() ? 'Collapse' : 'Review Requests' }}
+      </button>
+    </div>
+
+    @if (showProfileRequests()) {
+      <hr style="border-color:var(--sf-border);" class="mt-3 mb-3">
+      @if (profileRequestsLoading()) {
+        <app-spinner></app-spinner>
+      } @else if (profileRequests().length === 0) {
+        <div class="text-center py-3 sf-muted small">
+          <i class="bi bi-check2-circle fs-4 d-block mb-2" style="color:var(--sf-success);"></i>
+          No pending profile update requests.
+        </div>
+      } @else {
+        <div class="d-flex flex-column gap-3">
+          @for (req of profileRequests(); track req.requestID) {
+            <div class="rounded-3 p-3"
+                 style="background:var(--sf-bg);border:1px solid var(--sf-border);transition:border-color .2s;"
+                 onmouseenter="this.style.borderColor='var(--sf-primary)'"
+                 onmouseleave="this.style.borderColor='var(--sf-border)'">
+              <div class="row align-items-center g-3">
+
+                <!-- User info -->
+                <div class="col-md-4">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="sf-avatar" style="width:44px;height:44px;font-size:17px;border-radius:50%;flex-shrink:0;">
+                      {{ (req.userName || 'U')[0].toUpperCase() }}
+                    </div>
+                    <div>
+                      <div class="fw-semibold">{{ req.userName }}</div>
+                      <div class="sf-muted small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ req.userEmail }}</div>
+                      <div class="d-flex align-items-center gap-2 mt-1">
+                        <span class="sf-chip" style="font-size:10px;padding:2px 8px;">{{ req.userRole }}</span>
+                        <span class="sf-muted" style="font-size:11px;">{{ req.requestedAt | date:'MMM d, y' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Requested changes -->
+                <div class="col-md-4">
+                  <div class="d-flex gap-4">
+                    @if (req.requestedName) {
+                      <div>
+                        <div class="sf-muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em;">New Name</div>
+                        <div class="fw-semibold small mt-1">
+                          <i class="bi bi-arrow-right-short sf-muted"></i>{{ req.requestedName }}
+                        </div>
+                      </div>
+                    }
+                    @if (req.requestedPhone) {
+                      <div>
+                        <div class="sf-muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em;">New Phone</div>
+                        <div class="fw-semibold small mt-1">
+                          <i class="bi bi-arrow-right-short sf-muted"></i>{{ req.requestedPhone }}
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-md-4">
+                  <div class="d-flex flex-column gap-2">
+                    <input class="sf-input sf-input-sm w-100"
+                           placeholder="Rejection reason (optional)"
+                           [value]="rejectNoteById()[req.requestID] ?? ''"
+                           (input)="setRejectNote(req.requestID, $any($event.target).value)" />
+                    <div class="d-flex gap-2">
+                      <button class="sf-btn-sm sf-btn-sm-primary flex-grow-1" type="button"
+                              [disabled]="reviewingRequestId() === req.requestID"
+                              (click)="reviewProfileRequest(req, true)">
+                        @if (reviewingRequestId() === req.requestID) {
+                          <span class="spinner-border spinner-border-sm"></span>
+                        } @else {
+                          <i class="bi bi-check-lg me-1"></i>Approve
+                        }
+                      </button>
+                      <button class="sf-btn-sm sf-btn-sm-ghost flex-grow-1" type="button"
+                              style="color:var(--sf-danger);border-color:rgba(239,68,68,.3);"
+                              [disabled]="reviewingRequestId() === req.requestID"
+                              (click)="reviewProfileRequest(req, false)">
+                        <i class="bi bi-x-lg me-1"></i>Reject
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <!-- ── Users + Roles row ─────────────────────────────────────────────── -->
+  <div class="row g-3">
+
+    <!-- Users table -->
+    <div class="col-md-7">
+      <div class="sf-card h-100">
+        <div class="sf-card-title"><i class="bi bi-people me-2"></i>Users</div>
+        <div class="sf-input-group my-3" style="max-width:280px;">
+          <span class="sf-input-icon"><i class="bi bi-search"></i></span>
+          <input class="sf-input" placeholder="Search user or email…"
+                 [ngModel]="search()" (ngModelChange)="search.set($event)" />
+        </div>
+        @if (loading()) {
+          <app-spinner></app-spinner>
+        } @else {
+          <div style="max-height:420px;overflow-y:auto;">
+            <table class="table sf-table mb-0" style="table-layout:fixed;width:100%;">
+              <colgroup>
+                <col style="width:20%">
+                <col style="width:31%">
+                <col style="width:16%">
+                <col style="width:16%">
+                <col style="width:17%">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th style="position:sticky;top:0;z-index:1;background:var(--sf-panel);">Name</th>
+                  <th style="position:sticky;top:0;z-index:1;background:var(--sf-panel);">Email</th>
+                  <th style="position:sticky;top:0;z-index:1;background:var(--sf-panel);">Role</th>
+                  <th style="position:sticky;top:0;z-index:1;background:var(--sf-panel);">Status</th>
+                  <th style="position:sticky;top:0;z-index:1;background:var(--sf-panel);">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of filtered; track u.userID) {
+                  <tr class="sf-table-row">
+                    <td class="fw-semibold">{{ u.userName }}</td>
+                    <td class="sf-muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ u.email }}</td>
+                    <td><span class="sf-chip">{{ u.roleName }}</span></td>
+                    <td><app-status-badge [status]="u.status ? 'Active' : 'Inactive'"></app-status-badge></td>
+                    <td>
+                      <div class="d-flex gap-1">
+                        <button class="sf-btn-sm" type="button" (click)="openEdit(u)" title="Edit user">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        @if (u.status) {
+                          <button class="sf-btn-sm" type="button"
+                                  style="color:var(--sf-warning);border-color:rgba(245,158,11,.3);"
+                                  [disabled]="deactivateLoading() === u.userID"
+                                  (click)="deactivateUser(u)"
+                                  title="Set inactive">
+                            @if (deactivateLoading() === u.userID) {
+                              <span class="spinner-border spinner-border-sm" style="width:11px;height:11px;"></span>
+                            } @else {
+                              <i class="bi bi-person-slash"></i>
+                            }
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="text-center py-4 sf-muted">No users found.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Roles & Permissions -->
+    <div class="col-md-5">
+      <div class="sf-card h-100">
+        <div class="sf-card-title"><i class="bi bi-shield-lock me-2"></i>Roles & Permissions</div>
+        <div class="mt-3 d-flex flex-column gap-2">
+          @for (rp of rolePermissions; track rp.role) {
+            <div class="sf-perm-row">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="sf-chip">{{ rp.role }}</span>
+              </div>
+              <p class="sf-muted small mb-0">{{ rp.cap }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Modals ────────────────────────────────────────────────────────────── -->
+
+<!-- Create User Modal -->
+@if (showCreateModal()) {
+<div class="sf-modal-backdrop fade-in" (click)="closeCreate()">
+  <div class="sf-modal" (click)="$event.stopPropagation()">
+    <div class="sf-modal-header">
+      <h5 class="fw-bold mb-0"><i class="bi bi-person-plus me-2"></i>Create User</h5>
+      <button class="sf-btn-ghost" type="button" (click)="closeCreate()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="sf-modal-body">
+      <form [formGroup]="createForm" (ngSubmit)="submitCreate()" novalidate>
+        <div class="mb-3">
+          <label class="sf-label">Full Name <span class="text-danger">*</span></label>
+          <input class="sf-input w-100" formControlName="name" placeholder="e.g. Jane Smith"
+            [class.is-invalid]="createForm.get('name')?.invalid && createForm.get('name')?.touched" />
+          @if (createForm.get('name')?.invalid && createForm.get('name')?.touched) {
+            <div class="sf-field-error">Name is required.</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="sf-label">Email <span class="text-danger">*</span></label>
+          <input class="sf-input w-100" formControlName="email" type="email" placeholder="e.g. jane@company.com"
+            [class.is-invalid]="createForm.get('email')?.invalid && createForm.get('email')?.touched" />
+          @if (createForm.get('email')?.invalid && createForm.get('email')?.touched) {
+            <div class="sf-field-error">A valid email is required.</div>
+          }
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col">
+            <label class="sf-label">Role <span class="text-danger">*</span></label>
+            <select class="sf-select w-100" formControlName="role">
+              @for (r of creatableRoles; track r) {
+                <option [value]="r">{{ r }}</option>
+              }
+            </select>
+          </div>
+          <div class="col">
+            <label class="sf-label">Phone <span class="text-danger">*</span></label>
+            <input class="sf-input w-100" formControlName="phone" placeholder="10-digit number"
+              [class.is-invalid]="createForm.get('phone')?.invalid && createForm.get('phone')?.touched" />
+            @if (createForm.get('phone')?.invalid && createForm.get('phone')?.touched) {
+              <div class="sf-field-error">Valid 10-digit phone required.</div>
+            }
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="sf-label">Password <span class="text-danger">*</span></label>
+          <input class="sf-input w-100" formControlName="password" type="password" placeholder="Min 6 characters"
+            [class.is-invalid]="createForm.get('password')?.invalid && createForm.get('password')?.touched" />
+          @if (createForm.get('password')?.invalid && createForm.get('password')?.touched) {
+            <div class="sf-field-error">Password must be at least 6 characters.</div>
+          }
+        </div>
+        <div class="d-flex gap-2 justify-content-end">
+          <button type="button" class="sf-btn-ghost" (click)="closeCreate()">Cancel</button>
+          <button type="submit" class="sf-btn-primary" [disabled]="createLoading()">
+            @if (createLoading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            Create User
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Edit User Status Modal -->
+@if (showEditModal() && selectedUser()) {
+<div class="sf-modal-backdrop fade-in" (click)="closeEdit()">
+  <div class="sf-modal" (click)="$event.stopPropagation()">
+    <div class="sf-modal-header">
+      <h5 class="fw-bold mb-0"><i class="bi bi-pencil me-2"></i>Edit User Status</h5>
+      <button class="sf-btn-ghost" type="button" (click)="closeEdit()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="sf-modal-body">
+      <p class="sf-muted mb-3">Updating status for: <strong>{{ selectedUser()!.userName }}</strong></p>
+      <div class="mb-3">
+        <label class="sf-label">Status</label>
+        <select class="sf-select w-100" [ngModel]="editStatus()" (ngModelChange)="editStatus.set($event)">
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="sf-btn-ghost" (click)="closeEdit()">Cancel</button>
+        <button type="button" class="sf-btn-primary" [disabled]="updateLoading()" (click)="submitUpdate()">
+          @if (updateLoading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+          Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}

@@ -1,0 +1,541 @@
+<div class="sf-page fade-in">
+
+  <!-- Header -->
+  <div class="sf-page-header">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb sf-breadcrumb mb-1">
+          <li class="breadcrumb-item sf-muted">Home</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/catalog" class="sf-link">Training Catalog</a>
+          </li>
+          <li class="breadcrumb-item active">Course Details</li>
+        </ol>
+      </nav>
+      <h2 class="sf-page-title">{{ course()?.title ?? 'Course Details' }}</h2>
+    </div>
+    <button class="sf-btn-ghost" type="button" (click)="back()">
+      <i class="bi bi-arrow-left me-1"></i>Back to Catalog
+    </button>
+  </div>
+
+  @if (toast()) {
+    <div class="sf-toast fade-in" [class.sf-toast-error]="toastType() === 'error'">
+      <i class="bi" [ngClass]="toastType() === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+      {{ toast() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <app-spinner></app-spinner>
+  } @else if (error()) {
+    <div class="sf-card text-center py-5">
+      <i class="bi bi-exclamation-circle fs-1 text-danger"></i>
+      <p class="sf-muted mt-3 mb-0">{{ error() }}</p>
+    </div>
+  } @else if (course()) {
+
+    <div class="row g-3">
+
+      <!-- ── Course Info card ──────────────────────────────────────────── -->
+      <div class="col-md-8">
+        <div class="sf-card h-100" style="overflow:hidden;padding:0;">
+
+          <!-- Banner -->
+          <div style="
+            height:90px;
+            background: linear-gradient(135deg, #1a1a40 0%, #2d2060 50%, #1a3a4a 100%);
+            position:relative;display:flex;align-items:flex-end;padding:0 24px 16px;
+            border-radius:12px 12px 0 0;">
+            <div style="
+              position:absolute;inset:0;
+              background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2215%22 cy=%2220%22 r=%2240%22 fill=%22rgba(255,255,255,0.03)%22/><circle cx=%2285%22 cy=%2280%22 r=%2260%22 fill=%22rgba(255,255,255,0.02)%22/></svg>');
+              border-radius:12px 12px 0 0;">
+            </div>
+            <div style="position:relative;z-index:1;">
+              <div style="
+                display:inline-flex;align-items:center;gap:6px;
+                padding:3px 12px;border-radius:20px;font-size:0.7rem;font-weight:600;
+                letter-spacing:0.06em;text-transform:uppercase;
+                background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);">
+                <i class="bi bi-collection-fill"></i> Course Information
+              </div>
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div style="padding:24px;">
+
+            <!-- Title -->
+            <div style="
+              font-size:1.35rem;font-weight:700;line-height:1.3;
+              margin-bottom:10px;letter-spacing:-0.01em;">
+              {{ course()!.title }}
+            </div>
+
+            <!-- Description block -->
+            <div style="
+              padding:14px 16px;border-radius:10px;margin-bottom:24px;
+              background:var(--sf-panel2);border-left:3px solid var(--sf-primary);
+              font-size:0.9rem;line-height:1.6;color:var(--sf-text,#e0e0e0);">
+              {{ course()!.description || 'No description provided for this course.' }}
+            </div>
+
+            <!-- KPI chips -->
+            <div class="row g-2 mb-4">
+              <div class="col-4">
+                <div style="
+                  padding:14px;border-radius:12px;text-align:center;
+                  background:var(--sf-panel2);border:1px solid var(--sf-border);
+                  transition:transform 0.15s;">
+                  <div style="
+                    width:36px;height:36px;border-radius:10px;margin:0 auto 8px;
+                    background:rgba(var(--sf-primary-rgb,99,102,241),0.15);
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1rem;color:var(--sf-primary);">
+                    <i class="bi bi-clock-fill"></i>
+                  </div>
+                  <div style="font-size:1.25rem;font-weight:700;color:var(--sf-primary);">
+                    {{ course()!.duration }}h
+                  </div>
+                  <div class="sf-muted" style="font-size:0.72rem;margin-top:2px;">Duration</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div style="
+                  padding:14px;border-radius:12px;text-align:center;
+                  background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                  <div style="
+                    width:36px;height:36px;border-radius:10px;margin:0 auto 8px;
+                    background:rgba(40,167,69,0.12);
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1rem;color:#28a745;">
+                    <i class="bi bi-people-fill"></i>
+                  </div>
+                  <div style="font-size:1.25rem;font-weight:700;color:#28a745;">
+                    {{ course()!.enrollmentCount ?? 0 }}
+                  </div>
+                  <div class="sf-muted" style="font-size:0.72rem;margin-top:2px;">Enrolled</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div style="
+                  padding:14px;border-radius:12px;text-align:center;
+                  background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                  <div style="
+                    width:36px;height:36px;border-radius:10px;margin:0 auto 8px;
+                    background:rgba(111,66,193,0.12);
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1rem;color:#6f42c1;">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                  </div>
+                  <div style="font-size:1.25rem;font-weight:700;color:#6f42c1;">
+                    {{ modules().length }}
+                  </div>
+                  <div class="sf-muted" style="font-size:0.72rem;margin-top:2px;">Modules</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Meta info rows -->
+            <div style="display:flex;flex-direction:column;gap:10px;">
+
+              <div style="
+                display:flex;align-items:center;gap:12px;
+                padding:12px 14px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div style="
+                  width:34px;height:34px;border-radius:8px;flex-shrink:0;
+                  background:rgba(var(--sf-primary-rgb,99,102,241),0.12);
+                  display:flex;align-items:center;justify-content:center;
+                  color:var(--sf-primary);font-size:0.95rem;">
+                  <i class="bi bi-broadcast"></i>
+                </div>
+                <div style="flex:1;">
+                  <div class="sf-muted" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;">Publish Status</div>
+                  <div style="font-size:0.85rem;font-weight:600;margin-top:2px;">
+                    {{ course()!.status ? 'Live — available to employees' : 'Draft — not yet published' }}
+                  </div>
+                </div>
+                <app-status-badge [status]="course()!.status ? 'Live' : 'Draft'"></app-status-badge>
+              </div>
+
+              @if (course()!.competencyID) {
+                <div style="
+                  display:flex;align-items:center;gap:12px;
+                  padding:12px 14px;border-radius:10px;
+                  background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                  <div style="
+                    width:34px;height:34px;border-radius:8px;flex-shrink:0;
+                    background:rgba(255,193,7,0.12);
+                    display:flex;align-items:center;justify-content:center;
+                    color:#ffc107;font-size:0.95rem;">
+                    <i class="bi bi-stars"></i>
+                  </div>
+                  <div>
+                    <div class="sf-muted" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;">Linked Competency</div>
+                    <div style="font-size:0.85rem;font-weight:600;margin-top:2px;">Competency #{{ course()!.competencyID }}</div>
+                  </div>
+                </div>
+              }
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Trainer card (all except trainer) ────────────────────────── -->
+      @if (!isTrainer) {
+      <div class="col-md-4">
+        <div class="sf-card h-100" style="overflow:hidden;padding:0;">
+
+          <!-- Banner -->
+          <div style="
+            margin:0;height:72px;
+            background: linear-gradient(135deg, var(--sf-primary) 0%, #6f42c1 100%);
+            border-radius:12px 12px 0 0;
+            position:relative;">
+            <div style="
+              position:absolute;inset:0;border-radius:12px 12px 0 0;
+              background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2280%22 cy=%2210%22 r=%2250%22 fill=%22rgba(255,255,255,0.05)%22/></svg>');">
+            </div>
+          </div>
+
+          <div style="padding:0 20px 20px;">
+            <!-- Avatar -->
+            <div style="display:flex;justify-content:center;margin-top:-36px;margin-bottom:12px;">
+              <div style="
+                width:72px;height:72px;border-radius:50%;
+                background: linear-gradient(135deg, var(--sf-primary), #6f42c1);
+                display:flex;align-items:center;justify-content:center;
+                font-size:1.75rem;font-weight:700;color:#fff;
+                border:3px solid var(--sf-card-bg,#1e1e2e);
+                box-shadow:0 4px 14px rgba(0,0,0,0.35);">
+                {{ (course()!.trainerName ?? 'T').charAt(0).toUpperCase() }}
+              </div>
+            </div>
+
+            <!-- Name + role pill -->
+            <div class="text-center mb-3">
+              <div class="fw-bold" style="font-size:1.05rem;">{{ course()!.trainerName ?? '—' }}</div>
+              <span style="
+                display:inline-block;margin-top:6px;
+                padding:3px 14px;border-radius:20px;font-size:0.7rem;font-weight:600;
+                letter-spacing:0.06em;text-transform:uppercase;
+                background:rgba(var(--sf-primary-rgb,99,102,241),0.15);
+                color:var(--sf-primary);">
+                <i class="bi bi-mortarboard-fill me-1"></i>Trainer
+              </span>
+            </div>
+
+            <div style="border-top:1px solid var(--sf-border);margin-bottom:16px;"></div>
+
+            <!-- Stat tiles -->
+            <div class="d-flex gap-2 mb-3">
+              <div style="
+                flex:1;text-align:center;padding:10px 6px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div class="fw-bold" style="font-size:1.25rem;color:var(--sf-primary);">
+                  {{ course()!.enrollmentCount ?? 0 }}
+                </div>
+                <div class="sf-muted" style="font-size:0.68rem;margin-top:2px;">Enrolled</div>
+              </div>
+              <div style="
+                flex:1;text-align:center;padding:10px 6px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div class="fw-bold" style="font-size:1.25rem;color:#6f42c1;">
+                  {{ modules().length }}
+                </div>
+                <div class="sf-muted" style="font-size:0.68rem;margin-top:2px;">Modules</div>
+              </div>
+              <div style="
+                flex:1;text-align:center;padding:10px 6px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div class="fw-bold" style="font-size:1.25rem;color:#28a745;">
+                  {{ course()!.duration }}h
+                </div>
+                <div class="sf-muted" style="font-size:0.68rem;margin-top:2px;">Hours</div>
+              </div>
+            </div>
+
+            <!-- Info rows -->
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="
+                display:flex;align-items:center;gap:10px;
+                padding:10px 12px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div style="
+                  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+                  background:rgba(var(--sf-primary-rgb,99,102,241),0.12);
+                  display:flex;align-items:center;justify-content:center;
+                  color:var(--sf-primary);font-size:0.9rem;">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+                <div>
+                  <div class="sf-muted" style="font-size:0.67rem;text-transform:uppercase;letter-spacing:0.05em;">Role</div>
+                  <div style="font-size:0.82rem;font-weight:600;">Course Instructor</div>
+                </div>
+              </div>
+
+              <div style="
+                display:flex;align-items:center;gap:10px;
+                padding:10px 12px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div style="
+                  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+                  background:rgba(40,167,69,0.12);
+                  display:flex;align-items:center;justify-content:center;
+                  color:#28a745;font-size:0.9rem;">
+                  <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div>
+                  <div class="sf-muted" style="font-size:0.67rem;text-transform:uppercase;letter-spacing:0.05em;">Course Status</div>
+                  <div style="font-size:0.82rem;font-weight:600;">
+                    {{ course()!.status ? 'Live & Active' : 'Draft' }}
+                  </div>
+                </div>
+              </div>
+
+              <div style="
+                display:flex;align-items:center;gap:10px;
+                padding:10px 12px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);">
+                <div style="
+                  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+                  background:rgba(111,66,193,0.12);
+                  display:flex;align-items:center;justify-content:center;
+                  color:#6f42c1;font-size:0.9rem;">
+                  <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+                <div>
+                  <div class="sf-muted" style="font-size:0.67rem;text-transform:uppercase;letter-spacing:0.05em;">Total Modules</div>
+                  <div style="font-size:0.82rem;font-weight:600;">
+                    {{ modules().length }} module{{ modules().length !== 1 ? 's' : '' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- ── Deletion request panel (Trainer only) ─────────────────────── -->
+      @if (isTrainer) {
+      <div class="col-md-4">
+        <div class="sf-card h-100" style="overflow:hidden;padding:0;">
+
+          <div style="
+            height:6px;
+            background:linear-gradient(90deg, #dc3545, #c82333);
+            border-radius:12px 12px 0 0;">
+          </div>
+
+          <div style="padding:20px;">
+            <div class="sf-card-title mb-3 text-danger">
+              <i class="bi bi-trash me-2"></i>Course Deletion
+            </div>
+
+            @if (myRequestsLoading()) {
+              <app-spinner></app-spinner>
+            } @else if (existingRequest()) {
+              <div style="
+                padding:14px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);
+                margin-bottom:12px;">
+                <div class="sf-muted" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Request Status</div>
+                <span [class]="requestStatusClass(existingRequest()!.status)" class="fw-semibold">
+                  {{ existingRequest()!.status }}
+                </span>
+              </div>
+              <div style="
+                padding:14px;border-radius:10px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);
+                margin-bottom:12px;">
+                <div class="sf-muted" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Your Reason</div>
+                <div class="small">{{ existingRequest()!.reason }}</div>
+              </div>
+              @if (existingRequest()!.adminNote) {
+                <div style="
+                  padding:14px;border-radius:10px;
+                  background:var(--sf-panel2);border:1px solid var(--sf-border);
+                  margin-bottom:12px;">
+                  <div class="sf-muted" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Admin Note</div>
+                  <div class="small">{{ existingRequest()!.adminNote }}</div>
+                </div>
+              }
+              @if (existingRequest()!.status === 'Pending') {
+                <div class="alert alert-warning py-2 small mb-0">
+                  <i class="bi bi-hourglass-split me-1"></i>Awaiting admin review.
+                </div>
+              } @else if (existingRequest()!.status === 'Approved') {
+                <div class="alert alert-success py-2 small mb-0">
+                  <i class="bi bi-check-circle me-1"></i>Approved — course removed.
+                </div>
+              } @else {
+                <div class="alert alert-danger py-2 small mb-0">
+                  <i class="bi bi-x-circle me-1"></i>Rejected by admin.
+                </div>
+              }
+            } @else {
+              <p class="sf-muted small mb-4">
+                You cannot delete a course directly. Submit a deletion request and the admin will review it.
+                Once approved, the course and all its modules will be permanently removed.
+              </p>
+              <button class="sf-btn-danger w-100" type="button" (click)="openDeleteRequest()">
+                <i class="bi bi-send me-1"></i>Request Deletion
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+      }
+
+    </div>
+
+    <!-- ── Modules section ─────────────────────────────────────────────── -->
+    <div class="sf-card mt-3" style="overflow:hidden;padding:0;">
+
+      <!-- Section header -->
+      <div style="
+        padding:18px 24px;
+        background: linear-gradient(135deg, #1a1a40 0%, #2d2060 60%, #1a3a4a 100%);
+        border-radius:12px 12px 0 0;
+        display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="
+            width:36px;height:36px;border-radius:10px;
+            background:rgba(255,255,255,0.12);
+            display:flex;align-items:center;justify-content:center;
+            font-size:1rem;color:#fff;">
+            <i class="bi bi-journal-text"></i>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:1rem;color:#fff;">Course Modules</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.6);margin-top:1px;">
+              {{ modules().length }} module{{ modules().length !== 1 ? 's' : '' }}
+              @if (modules().length > 0) { &middot; {{ totalModuleDuration }} hrs total }
+            </div>
+          </div>
+        </div>
+        @if (modules().length > 0) {
+          <div style="
+            padding:4px 14px;border-radius:20px;font-size:0.72rem;font-weight:600;
+            background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.85);">
+            {{ totalModuleDuration }}h total
+          </div>
+        }
+      </div>
+
+      <!-- Module list -->
+      <div style="padding:16px 20px;">
+        @if (modulesLoading()) {
+          <app-spinner></app-spinner>
+        } @else if (modules().length === 0) {
+          <div style="
+            text-align:center;padding:40px 20px;
+            border-radius:10px;background:var(--sf-panel2);border:1px dashed var(--sf-border);">
+            <i class="bi bi-journal-x" style="font-size:2rem;color:var(--sf-muted-color);display:block;margin-bottom:10px;"></i>
+            <div class="sf-muted" style="font-size:0.88rem;">No modules added to this course yet.</div>
+          </div>
+        } @else {
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            @for (m of modules(); track m.moduleID; let i = $index) {
+              <div style="
+                display:flex;align-items:center;gap:14px;
+                padding:14px 16px;border-radius:12px;
+                background:var(--sf-panel2);border:1px solid var(--sf-border);
+                transition:border-color 0.15s,box-shadow 0.15s;">
+
+                <!-- Number badge -->
+                <div style="
+                  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+                  background: linear-gradient(135deg, var(--sf-primary), #6f42c1);
+                  display:flex;align-items:center;justify-content:center;
+                  font-size:0.8rem;font-weight:700;color:#fff;
+                  box-shadow:0 2px 8px rgba(var(--sf-primary-rgb,99,102,241),0.35);">
+                  {{ i + 1 }}
+                </div>
+
+                <!-- Title + content link -->
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ m.title }}
+                  </div>
+                  @if (m.contentURI) {
+                    <a [href]="m.contentURI" target="_blank" rel="noopener" class="sf-link"
+                      style="font-size:0.75rem;margin-top:3px;display:inline-flex;align-items:center;gap:4px;">
+                      <i class="bi bi-box-arrow-up-right"></i>View Content
+                    </a>
+                  } @else {
+                    <span class="sf-muted" style="font-size:0.75rem;">No content link</span>
+                  }
+                </div>
+
+                <!-- Duration pill -->
+                <div style="
+                  display:flex;align-items:center;gap:5px;
+                  padding:4px 12px;border-radius:20px;
+                  background:rgba(var(--sf-primary-rgb,99,102,241),0.1);
+                  color:var(--sf-primary);font-size:0.75rem;font-weight:600;
+                  white-space:nowrap;flex-shrink:0;">
+                  <i class="bi bi-clock"></i>
+                  {{ m.duration }} hr{{ m.duration !== 1 ? 's' : '' }}
+                </div>
+
+                <!-- Status -->
+                <div style="flex-shrink:0;">
+                  <app-status-badge [status]="m.status ? 'Active' : 'Inactive'"></app-status-badge>
+                </div>
+
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+
+  }
+</div>
+
+
+<!-- ── Request Deletion Modal ──────────────────────────────────────────────── -->
+@if (showDeleteRequestModal()) {
+<div class="sf-modal-backdrop fade-in" (click)="closeDeleteRequest()">
+  <div class="sf-modal" style="max-width:460px;" (click)="$event.stopPropagation()">
+    <div class="sf-modal-header">
+      <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-trash me-2"></i>Request Course Deletion</h5>
+      <button class="sf-btn-ghost" type="button" (click)="closeDeleteRequest()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="sf-modal-body">
+      <div class="alert alert-warning py-2 small mb-3">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        This will send a deletion request to the admin. The course will only be removed after admin approval.
+      </div>
+      <div class="mb-4" [formGroup]="deleteRequestForm">
+        <label class="sf-label">Reason for Deletion <span class="text-danger">*</span></label>
+        <textarea class="sf-input w-100" formControlName="reason" rows="4"
+          placeholder="Explain why this course should be deleted…"
+          [class.is-invalid]="deleteRequestForm.get('reason')!.invalid && deleteRequestForm.get('reason')!.touched">
+        </textarea>
+        @if (deleteRequestForm.get('reason')!.errors?.['required'] && deleteRequestForm.get('reason')!.touched) {
+          <div class="invalid-feedback d-block">Reason is required.</div>
+        }
+        @if (deleteRequestForm.get('reason')!.errors?.['maxlength']) {
+          <div class="invalid-feedback d-block">Max 500 characters.</div>
+        }
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="sf-btn-ghost" (click)="closeDeleteRequest()">Cancel</button>
+        <button type="button" class="sf-btn-danger" [disabled]="deleteRequestLoading()"
+          (click)="submitDeleteRequest()">
+          @if (deleteRequestLoading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+          <i class="bi bi-send me-1"></i>Submit Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}

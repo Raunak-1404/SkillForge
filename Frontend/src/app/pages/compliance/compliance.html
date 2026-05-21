@@ -1,0 +1,338 @@
+<div class="sf-page fade-in">
+
+  <!-- Toast -->
+  @if (toast()) {
+    <div class="sf-toast fade-in" [class.sf-toast-error]="toastType() === 'error'">
+      <i class="bi" [ngClass]="toastType() === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+      {{ toast() }}
+    </div>
+  }
+
+  <!-- Header -->
+  <div class="sf-page-header">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb sf-breadcrumb mb-1">
+          <li class="breadcrumb-item sf-muted">Home</li>
+          <li class="breadcrumb-item active">Compliance & Audit</li>
+        </ol>
+      </nav>
+      <h2 class="sf-page-title">Compliance & Audit</h2>
+    </div>
+    @if (isHR) {
+      <button class="sf-btn-primary" (click)="runComplianceCheck()" [disabled]="refreshLoading()">
+        @if (refreshLoading()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>Running...
+        } @else {
+          <i class="bi bi-shield-check me-1"></i>Run Compliance Check
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Stat cards (HR only) -->
+  @if (isHR) {
+    @if (summary()) {
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="sf-card text-center py-3">
+            <div class="fs-3 fw-bold text-cyan">{{ summary()!.totalEmployees }}</div>
+            <div class="sf-muted small">Total Employees</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sf-card text-center py-3">
+            <div class="fs-3 fw-bold text-success">{{ summary()!.compliantCount }}</div>
+            <div class="sf-muted small">Compliant</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sf-card text-center py-3">
+            <div class="fs-3 fw-bold text-danger">{{ summary()!.nonCompliantCount }}</div>
+            <div class="sf-muted small">Non-Compliant</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sf-card text-center py-3">
+            <div class="fs-3 fw-bold text-warning">{{ summary()!.complianceRate | number:'1.0-1' }}%</div>
+            <div class="sf-muted small">Compliance Rate</div>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <div class="row g-3">
+
+    <!-- Compliance Records (HR only) -->
+    @if (isHR) {
+      <div class="col-md-6">
+        <div class="sf-card h-100">
+          <!-- Card title row with Add Record button -->
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="sf-card-title mb-0"><i class="bi bi-shield-check me-2"></i>Compliance Records</div>
+            @if (!showCreateForm()) {
+              <button class="sf-btn-primary" style="font-size:0.8rem;padding:4px 12px;" (click)="openCreateForm()">
+                <i class="bi bi-plus-circle me-1"></i>Add Record
+              </button>
+            }
+          </div>
+
+          <!-- Create Record inline form -->
+          @if (showCreateForm()) {
+            <div class="sf-card mb-3" style="background:var(--sf-panel2);border:1px solid var(--sf-border);">
+              <div class="fw-semibold mb-2" style="font-size:0.85rem;">
+                <i class="bi bi-plus-circle me-1 text-cyan"></i>New Compliance Record
+              </div>
+              <div class="d-flex flex-column gap-2">
+
+                <!-- Employee -->
+                <div>
+                  <label class="sf-muted small mb-1 d-block">Employee</label>
+                  <select class="sf-select w-100"
+                    [ngModel]="createEmployeeId()"
+                    (ngModelChange)="onCreateEmployeeChange($event)">
+                    <option [ngValue]="null">Select employee…</option>
+                    @for (emp of employeeOptions; track emp.userID) {
+                      <option [ngValue]="emp.userID">{{ emp.userName }}</option>
+                    }
+                  </select>
+                </div>
+
+                <!-- Certification (filtered by employee) -->
+                <div>
+                  <label class="sf-muted small mb-1 d-block">Certification</label>
+                  <select class="sf-select w-100"
+                    [ngModel]="createCertId()"
+                    (ngModelChange)="createCertId.set(+$event || null)"
+                    [disabled]="!createEmployeeId()">
+                    <option [ngValue]="null">{{ createEmployeeId() ? 'Select certification…' : 'Select employee first' }}</option>
+                    @for (cert of certOptionsForEmployee; track cert.certificationId) {
+                      <option [ngValue]="cert.certificationId">{{ cert.courseName }}</option>
+                    }
+                  </select>
+                </div>
+
+                <!-- Status + Date in one row -->
+                <div class="d-flex gap-2">
+                  <div class="flex-shrink-0">
+                    <label class="sf-muted small mb-1 d-block">Status</label>
+                    <select class="sf-select"
+                      [ngModel]="createStatus()"
+                      (ngModelChange)="createStatus.set($event === 'true' || $event === true)">
+                      <option [ngValue]="true">Compliant</option>
+                      <option [ngValue]="false">Non-Compliant</option>
+                    </select>
+                  </div>
+                  <div class="flex-grow-1">
+                    <label class="sf-muted small mb-1 d-block">Date (optional)</label>
+                    <input type="date" class="sf-input w-100"
+                      [ngModel]="createDate()" (ngModelChange)="createDate.set($event)" />
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex gap-2 justify-content-end mt-1">
+                  <button class="sf-btn-ghost" type="button" (click)="cancelCreateForm()">Cancel</button>
+                  <button class="sf-btn-primary" type="button"
+                    (click)="submitCreateRecord()"
+                    [disabled]="createLoading() || !createEmployeeId() || !createCertId()">
+                    @if (createLoading()) {
+                      <span class="spinner-border spinner-border-sm me-1"></span>Saving…
+                    } @else {
+                      <i class="bi bi-check-circle me-1"></i>Save
+                    }
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Filter bar -->
+          <div class="d-flex gap-2 align-items-center flex-wrap mb-2">
+            <div class="sf-input-group" style="max-width:200px;">
+              <span class="sf-input-icon"><i class="bi bi-search"></i></span>
+              <input class="sf-input" placeholder="Search employee…"
+                [ngModel]="employeeSearch()" (ngModelChange)="employeeSearch.set($event)" />
+            </div>
+            <select class="sf-select" style="width:auto;"
+              [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+              <option>All</option>
+              <option>Compliant</option>
+              <option>Non-Compliant</option>
+            </select>
+            <button class="sf-btn-ghost" type="button" (click)="resetFilters()">
+              <i class="bi bi-x-circle me-1"></i>Reset
+            </button>
+          </div>
+
+          @if (complianceLoading()) {
+            <div class="text-center py-4"><app-spinner></app-spinner></div>
+          } @else if (!summary() || filteredRecords.length === 0) {
+            <p class="sf-muted text-center py-4 mb-0">No compliance records found.</p>
+          } @else {
+            <!-- Employee-grouped drill-down -->
+            <div class="mt-2">
+              @for (group of employeeGroups; track group.employeeId) {
+                <!-- Employee summary row -->
+                <div class="sf-table-row d-flex align-items-center gap-2 px-2 py-2 rounded mb-1"
+                  style="cursor:pointer; border:1px solid var(--sf-border);"
+                  (click)="toggleEmployee(group.employeeId)">
+                  <i class="bi"
+                    [ngClass]="expandedEmployee() === group.employeeId ? 'bi-chevron-down' : 'bi-chevron-right'"
+                    style="font-size:0.75rem;"></i>
+                  <span class="fw-semibold flex-grow-1">{{ group.employeeName }}</span>
+                  <span class="sf-muted small me-2">
+                    {{ group.compliantCount }}/{{ group.records.length }} compliant
+                  </span>
+                  <app-status-badge
+                    [status]="group.compliantCount === group.records.length ? 'Compliant' : 'Non-Compliant'">
+                  </app-status-badge>
+                </div>
+
+                <!-- Expanded course-level detail -->
+                @if (expandedEmployee() === group.employeeId) {
+                  <div class="ms-4 mb-2">
+                    <table class="table sf-table mb-0" style="font-size:0.85rem;">
+                      <thead><tr><th>Course</th><th>Status</th><th>Date</th><th></th></tr></thead>
+                      <tbody>
+                        @for (r of group.records; track r.complianceId) {
+                          <tr class="sf-table-row">
+                            <td>{{ r.courseName }}</td>
+                            <td><app-status-badge [status]="complianceStatus(r.status)"></app-status-badge></td>
+                            <td class="sf-muted">{{ r.date | date:'mediumDate' }}</td>
+                            <td>
+                              <button class="sf-btn-ghost"
+                                style="font-size:0.75rem;padding:2px 8px;"
+                                [disabled]="toggleLoading() === r.complianceId"
+                                (click)="toggleStatus(r); $event.stopPropagation()">
+                                @if (toggleLoading() === r.complianceId) {
+                                  <span class="spinner-border spinner-border-sm"></span>
+                                } @else {
+                                  <i class="bi" [ngClass]="r.status ? 'bi-toggle-on text-success' : 'bi-toggle-off text-danger'"></i>
+                                }
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Audit Log (Admin or HR) -->
+    @if (isAdminOrHR) {
+      <div [class]="isHR ? 'col-md-6' : 'col-12'">
+        <div class="sf-card">
+
+          <!-- Header row -->
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="sf-card-title mb-0">
+              <i class="bi bi-journal-text me-2"></i>Audit Log
+            </div>
+            <span class="sf-muted small">
+              {{ filteredAuditLogs.length }}&nbsp;/&nbsp;{{ auditLogs().length }} entries
+            </span>
+          </div>
+
+          <!-- Filter bar — two rows: search + action on row 1, dates on row 2 -->
+          <div class="d-flex flex-column gap-2 mb-3">
+
+            <!-- Row 1: search + action filter + reset -->
+            <div class="d-flex gap-2 align-items-center">
+              <div class="sf-input-group flex-grow-1">
+                <span class="sf-input-icon"><i class="bi bi-search"></i></span>
+                <input class="sf-input" placeholder="Search action or resource…"
+                  [ngModel]="auditSearch()" (ngModelChange)="auditSearch.set($event)" />
+              </div>
+              <select class="sf-select flex-shrink-0" style="width:160px;"
+                [ngModel]="auditAction()" (ngModelChange)="auditAction.set($event)">
+                @for (cat of auditCategories; track cat.label) {
+                  <option [value]="cat.label">{{ cat.label }}</option>
+                }
+              </select>
+              @if (auditSearch() || auditAction() !== 'All' || auditDateFrom() || auditDateTo()) {
+                <button class="sf-btn-ghost flex-shrink-0" type="button" (click)="resetAuditFilters()">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              }
+            </div>
+
+            <!-- Row 2: date range -->
+            <div class="d-flex gap-2 align-items-center">
+              <span class="sf-muted small flex-shrink-0" style="width:40px;">From</span>
+              <input type="date" class="sf-input flex-grow-1" style="max-width:180px;"
+                [ngModel]="auditDateFrom()" (ngModelChange)="auditDateFrom.set($event)" />
+              <span class="sf-muted small flex-shrink-0" style="width:16px;">—</span>
+              <input type="date" class="sf-input flex-grow-1" style="max-width:180px;"
+                [ngModel]="auditDateTo()" (ngModelChange)="auditDateTo.set($event)" />
+            </div>
+
+          </div>
+
+          @if (auditLoading()) {
+            <div class="text-center py-4"><app-spinner></app-spinner></div>
+          } @else if (auditLogs().length === 0) {
+            <p class="sf-muted text-center py-4 mb-0">No audit logs found.</p>
+          } @else if (filteredAuditLogs.length === 0) {
+            <p class="sf-muted text-center py-4 mb-0">No entries match the current filters.</p>
+          } @else {
+            <!-- Scrollable area — only the rows scroll, header stays pinned -->
+            <div style="border:1px solid var(--sf-border);border-radius:8px;overflow:hidden;">
+              <div style="max-height:400px;overflow-y:auto;">
+                <table class="table sf-table mb-0">
+                  <thead style="position:sticky;top:0;z-index:2;background:var(--sf-panel2);">
+                    <tr>
+                      <th style="width:80px;">User</th>
+                      <th style="width:140px;">Action</th>
+                      <th>Resource</th>
+                      <th style="width:150px;white-space:nowrap;">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (log of filteredAuditLogs; track log.auditID) {
+                      <tr class="sf-table-row">
+                        <td class="fw-semibold" style="font-size:13px;">{{ log.userID ?? '—' }}</td>
+                        <td>
+                          <span class="sf-chip" style="font-size:11px;padding:2px 8px;">
+                            {{ log.action }}
+                          </span>
+                        </td>
+                        <td class="sf-muted" style="font-size:12px;">{{ log.resource }}</td>
+                        <td class="sf-muted" style="font-size:12px;white-space:nowrap;">
+                          {{ log.timestamp | date:'MMM d, y, h:mm a':'+0530' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
+          <p class="sf-muted small mt-2 mb-0">
+            <i class="bi bi-lock-fill me-1"></i>Audit logs are immutable and read-only.
+          </p>
+
+        </div>
+      </div>
+    }
+
+    <!-- No access -->
+    @if (!isHR && !isAdminOrHR) {
+      <div class="col-12">
+        <div class="sf-card text-center py-5">
+          <i class="bi bi-shield-lock fs-1 sf-muted"></i>
+          <p class="sf-muted mt-3 mb-0">You do not have permission to view compliance or audit data.</p>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
